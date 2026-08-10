@@ -8,7 +8,6 @@ import {
 export default function Home() {
   return (
     <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      {/* HEADER */}
       <header className="w-full max-w-5xl flex justify-between items-center py-4 border-b">
         <h1 className="text-xl font-bold">Kentsel Dönüşüm Portalı</h1>
         <div>
@@ -32,7 +31,6 @@ export default function Home() {
         </div>
       </header>
 
-      {/* MAIN CONTENT */}
       <main className="flex flex-col gap-8 row-start-2 items-center text-center max-w-4xl w-full">
         <div className="flex flex-col gap-4 items-center">
           <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
@@ -43,7 +41,6 @@ export default function Home() {
           </p>
         </div>
 
-        {/* ILAN KARTI */}
         <div className="w-full border rounded-xl p-6 shadow-sm bg-white text-left mt-4">
           <div className="flex justify-between items-center border-b pb-3 mb-4">
             <span className="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
@@ -87,7 +84,6 @@ export default function Home() {
         </div>
       </main>
 
-      {/* FOOTER */}
       <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center text-sm text-gray-500">
         © {new Date().getFullYear()} Kentsel Dönüşüm Portalı. Tüm hakları saklıdır.
       </footer>
