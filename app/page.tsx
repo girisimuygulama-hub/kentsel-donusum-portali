@@ -1,11 +1,8 @@
-'use client';
-
 import { 
   SignInButton, 
   SignUpButton, 
-  SignedIn, 
-  SignedOut, 
-  UserButton 
+  UserButton,
+  Show
 } from "@clerk/nextjs";
 
 export default function Home() {
@@ -15,7 +12,7 @@ export default function Home() {
       <header className="w-full max-w-5xl flex justify-between items-center py-4 border-b">
         <h1 className="text-xl font-bold">Kentsel Dönüşüm Portalı</h1>
         <div>
-          <SignedOut>
+          <Show when="signed-out">
             <div className="flex gap-4">
               <SignInButton mode="modal">
                 <button className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors">
@@ -28,10 +25,10 @@ export default function Home() {
                 </button>
               </SignUpButton>
             </div>
-          </SignedOut>
-          <SignedIn>
+          </Show>
+          <Show when="signed-in">
             <UserButton />
-          </SignedIn>
+          </Show>
         </div>
       </header>
 
@@ -46,7 +43,7 @@ export default function Home() {
           </p>
         </div>
 
-        {/* MOCK ILAN KARTI */}
+        {/* ILAN KARTI */}
         <div className="w-full border rounded-xl p-6 shadow-sm bg-white text-left mt-4">
           <div className="flex justify-between items-center border-b pb-3 mb-4">
             <span className="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
@@ -69,7 +66,7 @@ export default function Home() {
             </div>
           </div>
 
-          <SignedOut>
+          <Show when="signed-out">
             <div className="mt-4 p-4 bg-gray-100 rounded-lg text-center">
               <p className="text-sm text-gray-600 mb-2">Detayları görmek veya ilan eklemek için giriş yapın.</p>
               <SignInButton mode="modal">
@@ -78,15 +75,15 @@ export default function Home() {
                 </button>
               </SignInButton>
             </div>
-          </SignedOut>
+          </Show>
 
-          <SignedIn>
+          <Show when="signed-in">
             <div className="mt-4 flex justify-end">
               <button className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-medium text-sm rounded-lg transition-colors">
                 Plus Üyeliğe Yükselt (Vergi Levhası Doğrula)
               </button>
             </div>
-          </SignedIn>
+          </Show>
         </div>
       </main>
 
