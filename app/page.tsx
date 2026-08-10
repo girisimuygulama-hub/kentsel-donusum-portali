@@ -1,11 +1,11 @@
 'use client';
 
-import {
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
+import { 
+  SignInButton, 
+  SignUpButton, 
+  SignedIn, 
+  SignedOut, 
+  UserButton 
 } from "@clerk/nextjs";
 
 export default function Home() {
@@ -46,7 +46,7 @@ export default function Home() {
           </p>
         </div>
 
-        {/* MOCK ILAN KARTI (Örnek Görünüm) */}
+        {/* MOCK ILAN KARTI */}
         <div className="w-full border rounded-xl p-6 shadow-sm bg-white text-left mt-4">
           <div className="flex justify-between items-center border-b pb-3 mb-4">
             <span className="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
@@ -61,7 +61,6 @@ export default function Home() {
               <p className="font-bold text-gray-800">İstanbul / Kadıköy</p>
             </div>
             
-            {/* GİZLİ VERİ ALANI */}
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex flex-col justify-center">
               <p className="text-xs text-amber-800 uppercase font-semibold">Pafta / Parsel / Detaylar</p>
               <p className="text-sm text-amber-900 font-medium mt-1">
