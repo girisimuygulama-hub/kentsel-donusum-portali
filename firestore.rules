@@ -1,0 +1,137 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function userDocument() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isApprovedContractor() {
+      return signedIn()
+        && userDocument().data.role == 'contractor'
+        && userDocument().data.accountStatus == 'approved'
+        && userDocument().data.contractorApplicationStatus == 'approved';
+    }
+
+    function hasPlusMembership() {
+      return isApprovedContractor()
+        && userDocument().data.membershipStatus == 'plus';
+    }
+
+    function validUserCreate() {
+      return request.resource.data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'phone',
+          'role',
+          'accountStatus',
+          'membershipStatus',
+          'contractorApplicationStatus',
+          'emailVerified',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.phone is string
+        && request.resource.data.role == 'citizen'
+        && request.resource.data.accountStatus == 'pending'
+        && request.resource.data.membershipStatus == 'none'
+        && request.resource.data.contractorApplicationStatus == 'notApplied'
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validUserUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName',
+          'phone',
+          'emailVerified',
+          'updatedAt'
+        ])
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validContractorApplicationCreate(userId) {
+      return request.resource.data.keys().hasOnly([
+          'uid',
+          'legalCompanyName',
+          'taxNumber',
+          'authorizedContactName',
+          'authorizedContactPhone',
+          'certificateClass',
+          'status',
+          'submittedAt',
+          'updatedAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.legalCompanyName is string
+        && request.resource.data.taxNumber is string
+        && request.resource.data.authorizedContactName is string
+        && request.resource.data.authorizedContactPhone is string
+        && request.resource.data.certificateClass in ['A', 'B', 'C']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && validUserCreate();
+      allow update: if isAdmin() || (isOwner(userId) && validUserUpdate());
+      allow delete: if false;
+    }
+
+    match /contractorApplications/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId)
+        && userDocument().data.accountStatus == 'approved'
+        && userDocument().data.contractorApplicationStatus in ['notApplied', 'rejected']
+        && validContractorApplicationCreate(userId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Contains only region-level, non-sensitive metadata. Public read is intentional.
+    match /listings/{listingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Price, exact address, contact information and media are deliberately separate.
+    match /listingRestricted/{listingId} {
+      allow read: if hasPlusMembership() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /system/{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

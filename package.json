@@ -1,0 +1,11 @@
+{
+  "name": "kentsel-donusum-portali-dev",
+  "private": true,
+  "scripts": {
+    "analyze": "flutter analyze",
+    "backend:build": "npm --prefix functions run build",
+    "dev": "flutter run -d chrome",
+    "emulators": "firebase emulators:start",
+    "test": "flutter test"
+  }
+}

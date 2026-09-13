@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function userDocument() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+
+    function hasPlusMembership() {
+      return signedIn()
+        && userDocument().data.role == 'contractor'
+        && userDocument().data.accountStatus == 'approved'
+        && userDocument().data.contractorApplicationStatus == 'approved'
+        && userDocument().data.membershipStatus == 'plus';
+    }
+
+    function isPermittedDocument() {
+      return request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/.*');
+    }
+
+    match /contractorApplications/{userId}/{fileName} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isPermittedDocument();
+      allow update, delete: if false;
+    }
+
+    match /listingRestricted/{listingId}/{fileName} {
+      allow read: if hasPlusMembership() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
